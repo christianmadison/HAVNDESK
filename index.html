@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HAVN Employer Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --amber:#E5A332;--amber2:#F5C060;--amber3:#FDE8B0;
+  --navy:#05111F;--navy2:#091929;--navy3:#0F2236;--navy4:#162C44;
+  --teal:#0D6B5E;--teal2:#14957F;
+  --white:#fff;--g1:#CDD5E0;--g2:#8896A8;--g3:#4A5568;
+  --green:#1DB954;--red:#E53E3E;--red2:#FC8181;
+  --purple:#7C3AED;--blue:#2563EB;
+  --card:#0F2236;--card2:#162C44;
+}
+html,body{width:100%;height:100%;background:#02060D;font-family:'DM Sans',sans-serif;overflow:hidden}
+
+/* ── DESKTOP SHELL ── */
+#shell{
+  position:fixed;inset:0;
+  display:flex;flex-direction:column;
+  background:var(--navy);
+  max-width:1280px;margin:0 auto;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06);
+}
+@media(min-width:1300px){
+  #shell{top:20px;bottom:20px;border-radius:16px;left:50%;transform:translateX(-50%);width:1280px;right:auto;}
+}
+
+/* ── TOP BAR ── */
+#topbar{
+  height:56px;background:var(--navy2);border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;padding:0 24px;gap:20px;flex-shrink:0;
+}
+.tb-logo{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:200;letter-spacing:.32em;color:var(--amber);font-size:17px}
+.tb-employer{font-size:12px;color:var(--g2);margin-left:4px}
+.tb-search{flex:1;max-width:320px;height:34px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 12px;margin-left:16px}
+.tb-search input{background:none;border:none;color:var(--white);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;flex:1}
+.tb-search input::placeholder{color:var(--g3)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.tb-notif{position:relative;width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.05);border:none;cursor:pointer;color:var(--g2);font-size:16px;display:flex;align-items:center;justify-content:center}
+.tb-badge{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--amber);border:2px solid var(--navy2)}
+.tb-av{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--teal2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;cursor:pointer}
+.tb-plan{font-size:11px;color:var(--amber);background:rgba(229,163,50,.1);border:1px solid rgba(229,163,50,.2);border-radius:6px;padding:4px 10px;font-weight:600}
+
+/* ── MAIN LAYOUT ── */
+#main{flex:1;display:flex;overflow:hidden}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:220px;flex-shrink:0;background:var(--navy2);border-right:1px solid rgba(255,255,255,.06);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+#sidebar::-webkit-scrollbar{display:none}
+.sb-section{padding:14px 12px 6px;font-size:10px;font-weight:600;color:var(--g3);text-transform:uppercase;letter-spacing:.1em}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:10px;margin:1px 8px;cursor:pointer;border:none;background:none;width:calc(100% - 16px);color:var(--g2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;transition:all .15s;position:relative}
+.sb-item:hover{background:rgba(255,255,255,.04);color:var(--g1)}
+.sb-item.on{background:rgba(229,163,50,.1);color:var(--amber)}
+.sb-item .sb-ic{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.sb-item .sb-badge{margin-left:auto;background:var(--amber);color:var(--navy);font-size:10px;font-weight:700;border-radius:5px;padding:2px 6px;font-family:'Syne',sans-serif}
+.sb-item .sb-dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--green)}
+.sb-divider{height:1px;background:rgba(255,255,255,.05);margin:8px 16px}
+.sb-footer{margin-top:auto;padding:16px}
+.sb-cost{background:linear-gradient(135deg,rgba(229,163,50,.1),rgba(229,163,50,.05));border:1px solid rgba(229,163,50,.2);border-radius:12px;padding:14px}
+.sb-cost-label{font-size:10px;color:var(--g3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em}
+.sb-cost-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--amber)}
+.sb-cost-sub{font-size:10px;color:var(--g3);margin-top:2px}
+
+/* ── CONTENT AREA ── */
+#content{flex:1;overflow-y:auto;background:var(--navy)}
+#content::-webkit-scrollbar{width:4px}
+#content::-webkit-scrollbar-track{background:transparent}
+#content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.screen{display:none;padding:28px;min-height:100%}
+.screen.on{display:block}
+
+/* ── SHARED COMPONENTS ── */
+.pg-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--white);margin-bottom:4px}
+.pg-sub{font-size:13px;color:var(--g2);margin-bottom:24px}
+.stats-row{display:grid;gap:16px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:18px}
+.sc-label{font-size:11px;color:var(--g3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.sc-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--white)}
+.sc-val.green{color:var(--green)}
+.sc-val.amber{color:var(--amber)}
+.sc-val.red{color:var(--red2)}
+.sc-chg{font-size:11px;margin-top:4px}
+.sc-chg.pos{color:var(--green)}
+.sc-chg.neg{color:var(--red2)}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:20px;margin-bottom:18px}
+.card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--white);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.btn-primary{height:38px;background:var(--amber);border:none;border-radius:10px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer;padding:0 18px;transition:transform .15s}
+.btn-primary:active{transform:scale(.97)}
+.btn-ghost{height:38px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;font-size:13px;font-weight:500;color:var(--g1);cursor:pointer;padding:0 16px}
+.btn-sm{height:32px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;padding:0 14px;border:none}
+.btn-sm.primary{background:var(--amber);color:var(--navy);font-family:'Syne',sans-serif}
+.btn-sm.ghost{background:rgba(255,255,255,.07);color:var(--g1);border:1px solid rgba(255,255,255,.1)}
+.btn-sm.green{background:rgba(29,185,84,.12);color:var(--green);border:1px solid rgba(29,185,84,.2)}
+.btn-sm.red{background:rgba(229,62,62,.1);color:var(--red2);border:1px solid rgba(229,62,62,.15)}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px}
+.tag.green{background:rgba(29,185,84,.12);color:var(--green)}
+.tag.amber{background:rgba(229,163,50,.12);color:var(--amber)}
+.tag.red{background:rgba(229,62,62,.1);color:var(--red2)}
+.tag.teal{background:rgba(13,107,94,.2);color:var(--teal2)}
+.tag.purple{background:rgba(124,58,237,.15);color:#A78BFA}
+.section-hdr{font-size:11px;font-weight:600;color:var(--g3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;margin-top:6px}
+.tbl-hdr{display:grid;padding:8px 14px;background:var(--navy4);border-radius:8px 8px 0 0;font-size:10px;font-weight:600;color:var(--g3);text-transform:uppercase;letter-spacing:.08em}
+.tbl-row{display:grid;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);align-items:center}
+.tbl-row:last-child{border:none}
+.tbl-row:hover{background:rgba(255,255,255,.02)}
+.badge-live{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--green)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.animate-in{animation:fadeUp .3s ease}
+input[type=range]{width:100%;-webkit-appearance:none;height:4px;border-radius:2px;outline:none;cursor:pointer;background:rgba(255,255,255,.1)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--amber);cursor:pointer;box-shadow:0 0 0 4px rgba(229,163,50,.2)}
+textarea{background:var(--card2);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;padding:12px;resize:none;outline:none;width:100%}
+textarea::placeholder{color:var(--g3)}
+select{background:var(--card2);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 12px;outline:none;cursor:pointer}
+input[type=text]{background:var(--card2);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 12px;outline:none;width:100%}
+input[type=text]::placeholder{color:var(--g3)}
+.toggle{width:44px;height:24px;background:rgba(255,255,255,.1);border-radius:12px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--teal)}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--white);transition:transform .2s}
+.toggle.on::after{transform:translateX(20px)}
+
+/* ══ SCREEN 1 — DASHBOARD ══ */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:16px}
+.kpi.alert{border-color:rgba(229,62,62,.2);background:linear-gradient(135deg,rgba(229,62,62,.06),var(--card))}
+.kpi.good{border-color:rgba(29,185,84,.2);background:linear-gradient(135deg,rgba(29,185,84,.05),var(--card))}
+.kpi-label{font-size:10px;color:var(--g3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.kpi-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--white)}
+.kpi-sub{font-size:11px;margin-top:3px}
+.venue-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 120px;gap:0}
+.venue-bar{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;margin-top:5px}
+.venue-fill{height:100%;border-radius:3px}
+.att-timeline{display:flex;gap:3px;align-items:flex-end;height:48px}
+.att-bar{flex:1;border-radius:2px 2px 0 0;cursor:pointer;transition:opacity .2s}
+.att-bar:hover{opacity:.7}
+
+/* ══ SCREEN 2 — BROADCAST MESSAGING ══ */
+.msg-compose{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:20px;margin-bottom:18px}
+.audience-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid rgba(255,255,255,.1);color:var(--g2);background:none;transition:all .2s}
+.chip.on{background:rgba(229,163,50,.12);border-color:rgba(229,163,50,.3);color:var(--amber)}
+.delivery-stat{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.ds-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.msg-hist-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.mhi-av{width:36px;height:36px;border-radius:8px;background:var(--navy4);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.mhi-info{flex:1}
+.mhi-top{display:flex;justify-content:space-between;margin-bottom:3px}
+.mhi-title{font-size:13px;font-weight:600;color:var(--white)}
+.mhi-time{font-size:11px;color:var(--g3)}
+.mhi-body{font-size:12px;color:var(--g2)}
+.mhi-stats{display:flex;gap:12px;margin-top:6px}
+.mhi-stat{font-size:11px;color:var(--g3)}
+.mhi-stat span{color:var(--green);font-weight:600}
+
+/* ══ SCREEN 3 — SHIFT MARKETPLACE ══ */
+.shift-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+.sc-day{width:52px;height:52px;border-radius:12px;background:var(--navy4);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.sc-d{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--white);line-height:1}
+.sc-m{font-size:10px;color:var(--g3);margin-top:2px}
+.sc-info{flex:1}
+.sc-title{font-size:14px;font-weight:600;color:var(--white);margin-bottom:3px}
+.sc-detail{font-size:12px;color:var(--g2)}
+.sc-right{text-align:right;flex-shrink:0}
+.sc-earn{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--amber)}
+.avail-worker{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.aw-av{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.aw-info{flex:1}
+.aw-name{font-size:13px;font-weight:500;color:var(--white)}
+.aw-role{font-size:11px;color:var(--g2)}
+.aw-stats{font-size:11px;color:var(--teal2);margin-top:2px}
+
+/* ══ SCREEN 4 — PERFORMANCE ANALYTICS ══ */
+.perf-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:0;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04)}
+.perf-row:hover{background:rgba(255,255,255,.02)}
+.perf-name{font-size:13px;font-weight:500;color:var(--white)}
+.perf-venue{font-size:11px;color:var(--g2);margin-top:2px}
+.rank-badge{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700}
+.rank-1{background:rgba(229,163,50,.2);color:var(--amber)}
+.rank-2{background:rgba(200,200,200,.1);color:var(--g1)}
+.rank-3{background:rgba(180,100,20,.15);color:#CD7F32}
+.bar-mini{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;width:80px}
+.bar-mini-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--amber),var(--amber2))}
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:80px}
+.cb{flex:1;border-radius:3px 3px 0 0;background:rgba(229,163,50,.25)}
+.cb.hl{background:var(--amber)}
+
+/* ══ SCREEN 5 — BENEFITS + PUSH INCENTIVES ══ */
+.benefits-hero{background:linear-gradient(135deg,rgba(13,107,94,.25),rgba(13,107,94,.1));border:1px solid rgba(13,107,94,.3);border-radius:18px;padding:22px;margin-bottom:20px}
+.bh-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.bh-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--white);margin-bottom:4px}
+.bh-sub{font-size:12px;color:var(--g2)}
+.bh-cost{text-align:right}
+.bh-rate{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--amber)}
+.bh-rate-label{font-size:10px;color:var(--g3)}
+.enrol-bar{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.enrol-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--green))}
+.enrol-stats{display:flex;justify-content:space-between;font-size:12px}
+
+/* Push incentives section */
+.push-hero{background:linear-gradient(135deg,rgba(229,163,50,.1),rgba(229,163,50,.05));border:1px solid rgba(229,163,50,.2);border-radius:18px;padding:22px;margin-bottom:20px}
+.ph-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--white);margin-bottom:4px}
+.ph-sub{font-size:12px;color:var(--g2);margin-bottom:18px}
+.push-tabs{display:flex;background:rgba(255,255,255,.04);border-radius:10px;padding:4px;gap:4px;margin-bottom:18px}
+.push-tab{flex:1;padding:8px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:all .2s;color:var(--g2);background:none}
+.push-tab.on{background:var(--amber);color:var(--navy)}
+.push-compose{display:flex;flex-direction:column;gap:12px}
+.pc-field{display:flex;flex-direction:column;gap:5px}
+.pc-label{font-size:11px;font-weight:600;color:var(--g2);text-transform:uppercase;letter-spacing:.07em}
+.pc-network-toggle{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:12px 14px}
+.pcnt-info{flex:1}
+.pcnt-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px}
+.pcnt-sub{font-size:11px;color:var(--g2)}
+.pcnt-sub.active{color:var(--green)}
+.push-preview{background:var(--navy4);border-radius:14px;padding:16px;margin-top:4px}
+.pp-label{font-size:10px;color:var(--g3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.pp-card{background:rgba(255,255,255,.04);border:1px solid rgba(229,163,50,.2);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px}
+.pp-ico{width:44px;height:44px;border-radius:10px;background:rgba(229,163,50,.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.pp-info{flex:1}
+.pp-store{font-size:14px;font-weight:600;color:var(--white)}
+.pp-deal{font-size:12px;color:var(--amber);margin-top:2px}
+.pp-sub{font-size:11px;color:var(--g3);margin-top:2px}
+.pp-badge{background:var(--amber);color:var(--navy);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;flex-shrink:0}
+.push-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.ps-stat{background:rgba(255,255,255,.03);border-radius:10px;padding:12px;text-align:center}
+.ps-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
+.ps-lbl{font-size:10px;color:var(--g3);margin-top:3px}
+
+/* live deal campaign */
+.campaign-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.ci-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ci-info{flex:1}
+.ci-title{font-size:13px;font-weight:600;color:var(--white)}
+.ci-sub{font-size:11px;color:var(--g2);margin-top:2px}
+.ci-progress{width:120px;flex-shrink:0}
+.ci-prog-bar{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;margin-bottom:4px}
+.ci-prog-fill{height:100%;border-radius:3px}
+.ci-prog-label{font-size:10px;color:var(--g3)}
+
+/* benefits list */
+.benefit-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.br-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.br-info{flex:1}
+.br-title{font-size:13px;font-weight:600;color:var(--white)}
+.br-sub{font-size:11px;color:var(--g2);margin-top:1px}
+.br-status{text-align:right;flex-shrink:0}
+.br-stat{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--amber)}
+.br-stat-label{font-size:10px;color:var(--g3);margin-top:2px}
+
+/* toast */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--teal);color:#fff;padding:11px 22px;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap;animation:fadeUp .3s ease;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="shell">
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div class="tb-logo">HAVN</div>
+    <div class="tb-employer">Merivale Group</div>
+    <div class="tb-search">
+      <span style="color:var(--g3)">🔍</span>
+      <input placeholder="Search staff, venues, shifts...">
+    </div>
+    <div class="tb-right">
+      <span class="tb-plan">6,240 members · $1.83/wk</span>
+      <button class="tb-notif">🔔<div class="tb-badge"></div></button>
+      <div class="tb-av">SM</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+      <div class="sb-section">Workforce</div>
+      <button class="sb-item on" id="nav-dash" onclick="nav('dash','nav-dash')"><span class="sb-ic">📊</span>Dashboard</button>
+      <button class="sb-item" id="nav-msg" onclick="nav('msg','nav-msg')"><span class="sb-ic">📣</span>Broadcast<span class="sb-badge">3</span></button>
+      <button class="sb-item" id="nav-shifts" onclick="nav('shifts','nav-shifts')"><span class="sb-ic">📅</span>Shift Marketplace<span class="sb-dot"></span></button>
+      <button class="sb-item" id="nav-perf" onclick="nav('perf','nav-perf')"><span class="sb-ic">📈</span>Performance</button>
+      <div class="sb-divider"></div>
+      <div class="sb-section">Benefits & Incentives</div>
+      <button class="sb-item" id="nav-benefits" onclick="nav('benefits','nav-benefits')"><span class="sb-ic">⚡</span>Benefits + Push Deals</button>
+      <div class="sb-divider"></div>
+      <div class="sb-section">Reporting</div>
+      <button class="sb-item" id="nav-reports" onclick="nav('dash','nav-dash')"><span class="sb-ic">📋</span>Reports</button>
+      <button class="sb-item" id="nav-union" onclick="nav('dash','nav-dash')"><span class="sb-ic">🤝</span>Union Comms</button>
+
+      <div class="sb-footer">
+        <div class="sb-cost">
+          <div class="sb-cost-label">This week's HAVN cost</div>
+          <div class="sb-cost-val">$11,419</div>
+          <div class="sb-cost-sub">6,240 workers × $1.83</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div id="content">
+
+      <!-- ═══════════════════════════════════════════════════
+           SCREEN 1 — DASHBOARD
+      ═══════════════════════════════════════════════════ -->
+      <div class="screen on animate-in" id="sc-dash">
+        <div class="pg-title">Good morning, Sarah.</div>
+        <div class="pg-sub">Friday 10 May · Merivale Group · All venues</div>
+
+        <!-- KPIs -->
+        <div class="kpi-row">
+          <div class="kpi good">
+            <div class="kpi-label">Total workforce</div>
+            <div class="kpi-val">6,240</div>
+            <div class="kpi-sub" style="color:var(--green)">↑ 12 new this week</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">HAVN enrolled</div>
+            <div class="kpi-val amber">5,918</div>
+            <div class="kpi-sub" style="color:var(--g3)">94.8% adoption</div>
+          </div>
+          <div class="kpi good">
+            <div class="kpi-label">Attendance today</div>
+            <div class="kpi-val">96.2%</div>
+            <div class="kpi-sub" style="color:var(--green)">↑ 2.1% vs last Fri</div>
+          </div>
+          <div class="kpi alert">
+            <div class="kpi-label">Open shifts tonight</div>
+            <div class="kpi-val red">14</div>
+            <div class="kpi-sub" style="color:var(--red2)">Needs coverage</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Revenue / cover (avg)</div>
+            <div class="kpi-val amber">$172</div>
+            <div class="kpi-sub" style="color:var(--green)">↑ 8% vs last week</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Venue breakdown -->
+          <div class="card">
+            <div class="card-title">Venue status · tonight
+              <span class="badge-live"><span class="live-dot"></span>LIVE</span>
+            </div>
+            <div class="tbl-hdr" style="grid-template-columns:2fr 1fr 1fr 1fr 80px">
+              <span>Venue</span><span>Staff on</span><span>Coverage</span><span>Revenue</span><span>Status</span>
+            </div>
+            <div id="venue-list"></div>
+          </div>
+
+          <!-- Attendance trend -->
+          <div class="card">
+            <div class="card-title">Attendance trend · 14 days</div>
+            <div class="att-timeline" id="att-timeline"></div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g3);margin-top:6px">
+              <span>27 Apr</span><span>3 May</span><span>Today</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px">
+              <div style="text-align:center;padding:10px;background:rgba(29,185,84,.06);border-radius:10px">
+                <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--green)">96.2%</div>
+                <div style="font-size:10px;color:var(--g3);margin-top:2px">Today</div>
+              </div>
+              <div style="text-align:center;padding:10px;background:rgba(255,255,255,.03);border-radius:10px">
+                <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--white)">94.1%</div>
+                <div style="font-size:10px;color:var(--g3);margin-top:2px">This week</div>
+              </div>
+              <div style="text-align:center;padding:10px;background:rgba(255,255,255,.03);border-radius:10px">
+                <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--white)">93.4%</div>
+                <div style="font-size:10px;color:var(--g3);margin-top:2px">This month</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="card">
+          <div class="card-title">Quick actions</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn-primary" onclick="nav('msg','nav-msg')">📣 Broadcast all staff</button>
+            <button class="btn-ghost" onclick="nav('shifts','nav-shifts')">📅 Fill open shifts (14)</button>
+            <button class="btn-ghost" onclick="nav('perf','nav-perf')">📈 View performance</button>
+            <button class="btn-ghost" onclick="nav('benefits','nav-benefits')">⚡ Push a deal now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════
+           SCREEN 2 — BROADCAST MESSAGING
+      ═══════════════════════════════════════════════════ -->
+      <div class="screen animate-in" id="sc-msg">
+        <div class="pg-title">Broadcast Messaging</div>
+        <div class="pg-sub">Send to your entire workforce or target by venue, role or shift</div>
+
+        <div class="grid-2" style="align-items:start">
+          <!-- Compose -->
+          <div>
+            <div class="msg-compose">
+              <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:10px">New broadcast</div>
+              <div class="section-hdr">Audience</div>
+              <div class="audience-chips">
+                <button class="chip on" onclick="chipToggle(this)">All staff (6,240)</button>
+                <button class="chip" onclick="chipToggle(this)">The Ivy</button>
+                <button class="chip" onclick="chipToggle(this)">Establishment</button>
+                <button class="chip" onclick="chipToggle(this)">Ivy & Lex</button>
+                <button class="chip" onclick="chipToggle(this)">Floor staff only</button>
+                <button class="chip" onclick="chipToggle(this)">Tonight's shift</button>
+              </div>
+              <div class="section-hdr">Message type</div>
+              <div class="audience-chips" style="margin-bottom:14px">
+                <button class="chip on" onclick="chipToggle(this)">General</button>
+                <button class="chip" onclick="chipToggle(this)">Shift notice</button>
+                <button class="chip" onclick="chipToggle(this)">Payroll</button>
+                <button class="chip" onclick="chipToggle(this)">Urgent</button>
+                <button class="chip" onclick="chipToggle(this)">Deal / Offer</button>
+              </div>
+              <div class="section-hdr">Message</div>
+              <textarea rows="4" id="msg-body" placeholder="Type your message...&#10;&#10;E.g. Friday night team — great week. Revenue up 14%. Saturday private event at The Ivy needs 8 floor staff. Check your HAVN roster now."></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+                <div style="font-size:11px;color:var(--g3)">Delivers via HAVN app + push notification</div>
+                <button class="btn-primary" onclick="sendBroadcast()">Send to 6,240 staff ▶</button>
+              </div>
+            </div>
+
+            <!-- Delivery stats -->
+            <div class="card">
+              <div class="card-title">Last broadcast · delivery</div>
+              <div class="delivery-stat">
+                <div class="ds-icon" style="background:rgba(29,185,84,.1)">✓</div>
+                <div style="flex:1"><div style="font-size:13px;color:var(--white)">Delivered</div><div style="font-size:11px;color:var(--g2)">Push notification sent to HAVN app</div></div>
+                <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--green)">5,876</div>
+              </div>
+              <div class="delivery-stat">
+                <div class="ds-icon" style="background:rgba(229,163,50,.1)">👁</div>
+                <div style="flex:1"><div style="font-size:13px;color:var(--white)">Opened</div><div style="font-size:11px;color:var(--g2)">Within 30 minutes</div></div>
+                <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--amber)">4,312</div>
+              </div>
+              <div class="delivery-stat" style="border:none">
+                <div class="ds-icon" style="background:rgba(37,99,235,.1)">↩</div>
+                <div style="flex:1"><div style="font-size:13px;color:var(--white)">Responded</div><div style="font-size:11px;color:var(--g2)">Confirmed / replied</div></div>
+                <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#60A5FA">1,847</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Message history -->
+          <div class="card" style="height:fit-content">
+            <div class="card-title">Message history</div>
+            <div class="msg-hist-item">
+              <div class="mhi-av">📣</div>
+              <div class="mhi-info">
+                <div class="mhi-top"><span class="mhi-title">Saturday private event</span><span class="mhi-time">Today 2:14pm</span></div>
+                <div class="mhi-body">Saturday night at The Ivy — private event for 180 guests. Need 8 floor staff. Check your roster now.</div>
+                <div class="mhi-stats">
+                  <span class="mhi-stat">Sent <span>6,240</span></span>
+                  <span class="mhi-stat">Read <span>4,312</span></span>
+                  <span class="mhi-stat">Responded <span>1,847</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="msg-hist-item">
+              <div class="mhi-av">💰</div>
+              <div class="mhi-info">
+                <div class="mhi-top"><span class="mhi-title">Payroll processed</span><span class="mhi-time">Today 9:00am</span></div>
+                <div class="mhi-body">Your pay for the week ending 9 May has been processed. Arrives in your HAVN wallet by 5pm today.</div>
+                <div class="mhi-stats">
+                  <span class="mhi-stat">Sent <span>5,918</span></span>
+                  <span class="mhi-stat">Read <span>5,201</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="msg-hist-item">
+              <div class="mhi-av">⭐</div>
+              <div class="mhi-info">
+                <div class="mhi-top"><span class="mhi-title">Recognition — Jess Martinez</span><span class="mhi-time">Thu 9 May</span></div>
+                <div class="mhi-body">Shoutout to Jessica Martinez — #1 floor staff this week at The Ivy. $12.4k revenue. Exceptional work.</div>
+                <div class="mhi-stats">
+                  <span class="mhi-stat">Sent <span>The Ivy team</span></span>
+                  <span class="mhi-stat">Read <span>218</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="msg-hist-item" style="border:none">
+              <div class="mhi-av">🎯</div>
+              <div class="mhi-info">
+                <div class="mhi-top"><span class="mhi-title">Staff discount — 20% off Merivale</span><span class="mhi-time">Mon 6 May</span></div>
+                <div class="mhi-body">Your staff discount is now live on HAVN. 20% off at all Merivale venues. Show your HAVN card.</div>
+                <div class="mhi-stats">
+                  <span class="mhi-stat">Sent <span>6,240</span></span>
+                  <span class="mhi-stat">Redeemed <span>1,240</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════
+           SCREEN 3 — SHIFT MARKETPLACE
+      ═══════════════════════════════════════════════════ -->
+      <div class="screen animate-in" id="sc-shifts">
+        <div class="pg-title">Shift Marketplace</div>
+        <div class="pg-sub">14 open shifts tonight · 8 workers available for extra shifts</div>
+
+        <div class="grid-2" style="align-items:start">
+          <!-- Open shifts -->
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div class="section-hdr" style="margin:0">Open shifts needing coverage</div>
+              <button class="btn-sm primary" onclick="broadcast('Open shift alert sent to all available staff.')">Broadcast all</button>
+            </div>
+            <div class="shift-card" style="border-color:rgba(229,62,62,.2);background:linear-gradient(135deg,rgba(229,62,62,.05),var(--card))">
+              <div class="sc-day"><div class="sc-d">10</div><div class="sc-m">FRI</div></div>
+              <div class="sc-info">
+                <div class="sc-title">Bar · The Ivy <span class="tag red" style="margin-left:6px">Urgent</span></div>
+                <div class="sc-detail">Tonight · 6:00pm – 11:00pm · 5 hrs · Posted 2hrs ago</div>
+              </div>
+              <div class="sc-right">
+                <div class="sc-earn">$114.00</div>
+                <div style="margin-top:6px;display:flex;gap:6px">
+                  <button class="btn-sm primary" onclick="fillShift('Bar, The Ivy tonight')">Fill now</button>
+                  <button class="btn-sm ghost">Details</button>
+                </div>
+              </div>
+            </div>
+            <div class="shift-card">
+              <div class="sc-day"><div class="sc-d">10</div><div class="sc-m">FRI</div></div>
+              <div class="sc-info">
+                <div class="sc-title">Floor · Establishment</div>
+                <div class="sc-detail">Tonight · 8:00pm – 2:00am · 6 hrs · Posted 4hrs ago</div>
+              </div>
+              <div class="sc-right">
+                <div class="sc-earn">$163.20</div>
+                <div style="margin-top:6px;display:flex;gap:6px">
+                  <button class="btn-sm primary" onclick="fillShift('Floor, Establishment tonight')">Fill now</button>
+                  <button class="btn-sm ghost">Details</button>
+                </div>
+              </div>
+            </div>
+            <div class="shift-card">
+              <div class="sc-day"><div class="sc-d">11</div><div class="sc-m">SAT</div></div>
+              <div class="sc-info">
+                <div class="sc-title">Floor · The Ivy <span class="tag amber" style="margin-left:6px">Private event</span></div>
+                <div class="sc-detail">Tomorrow · 7:00pm – 1:00am · 6 hrs · Sat loading</div>
+              </div>
+              <div class="sc-right">
+                <div class="sc-earn">$176.40</div>
+                <div style="margin-top:6px;display:flex;gap:6px">
+                  <button class="btn-sm primary" onclick="fillShift('Floor, The Ivy Saturday event')">Fill now</button>
+                  <button class="btn-sm ghost">Details</button>
+                </div>
+              </div>
+            </div>
+            <div style="text-align:center;padding:10px">
+              <button class="btn-ghost" onclick="toast('Showing all 14 open shifts...')">View all 14 open shifts</button>
+            </div>
+          </div>
+
+          <!-- Available workers -->
+          <div class="card">
+            <div class="card-title">Available for extra shifts tonight</div>
+            <div id="avail-workers"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════
+           SCREEN 4 — PERFORMANCE ANALYTICS
+      ═══════════════════════════════════════════════════ -->
+      <div class="screen animate-in" id="sc-perf">
+        <div class="pg-title">Performance Analytics</div>
+        <div class="pg-sub">Revenue, attendance, and customer ratings · All venues · This week</div>
+
+        <div class="grid-3" style="margin-bottom:20px">
+          <div class="kpi">
+            <div class="kpi-label">Total network revenue</div>
+            <div class="kpi-val">$2.84M</div>
+            <div class="kpi-sub pos" style="color:var(--green)">↑ 14% vs last week</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Avg revenue / cover</div>
+            <div class="kpi-val amber">$172</div>
+            <div class="kpi-sub pos" style="color:var(--green)">↑ $12 vs last week</div>
+          </div>
+          <div class="kpi good">
+            <div class="kpi-label">Avg customer rating</div>
+            <div class="kpi-val">4.6★</div>
+            <div class="kpi-sub pos" style="color:var(--green)">↑ 0.2 vs last week</div>
+          </div>
+        </div>
+
+        <!-- Revenue chart -->
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-title">Weekly revenue by venue</div>
+          <div style="display:flex;align-items:flex-end;gap:6px;height:80px;margin-bottom:8px" id="rev-chart"></div>
+          <div style="display:flex;gap:6px;font-size:10px;color:var(--g3)" id="rev-labels"></div>
+        </div>
+
+        <!-- Staff leaderboard -->
+        <div class="card">
+          <div class="card-title">Staff performance · Top 10 this week
+            <button class="btn-sm ghost" onclick="toast('Downloading full performance report...')">Export CSV</button>
+          </div>
+          <div class="tbl-hdr" style="grid-template-columns:40px 2fr 1fr 1fr 1fr 100px">
+            <span></span><span>Staff member</span><span>Revenue</span><span>Rating</span><span>Attendance</span><span>vs target</span>
+          </div>
+          <div id="staff-table"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════
+           SCREEN 5 — BENEFITS + PUSH INCENTIVES
+      ═══════════════════════════════════════════════════ -->
+      <div class="screen animate-in" id="sc-benefits">
+        <div class="pg-title">Benefits & Push Incentives</div>
+        <div class="pg-sub">Member benefits, staff discounts, and live deal campaigns</div>
+
+        <!-- Benefits hero -->
+        <div class="benefits-hero">
+          <div class="bh-top">
+            <div>
+              <div class="bh-title">HAVN membership · Merivale Group</div>
+              <div class="bh-sub">6,240 workers enrolled · employer-funded</div>
+            </div>
+            <div class="bh-cost">
+              <div class="bh-rate">$1.83</div>
+              <div class="bh-rate-label">per worker / week</div>
+            </div>
+          </div>
+          <div class="enrol-bar"><div class="enrol-fill" style="width:94.8%"></div></div>
+          <div class="enrol-stats">
+            <span style="font-size:12px;color:var(--g2)">5,918 enrolled (94.8%)</span>
+            <span style="font-size:12px;color:var(--g2)">322 pending onboarding</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px">
+            <div style="text-align:center;padding:10px;background:rgba(255,255,255,.04);border-radius:10px">
+              <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--amber)">$11,419</div>
+              <div style="font-size:10px;color:var(--g3);margin-top:2px">Weekly cost</div>
+            </div>
+            <div style="text-align:center;padding:10px;background:rgba(255,255,255,.04);border-radius:10px">
+              <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--green)">$48,720</div>
+              <div style="font-size:10px;color:var(--g3);margin-top:2px">Monthly cost</div>
+            </div>
+            <div style="text-align:center;padding:10px;background:rgba(255,255,255,.04);border-radius:10px">
+              <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--white)">↓ 18%</div>
+              <div style="font-size:10px;color:var(--g3);margin-top:2px">Turnover reduction</div>
+            </div>
+            <div style="text-align:center;padding:10px;background:rgba(255,255,255,.04);border-radius:10px">
+              <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--white)">↑ 2.1%</div>
+              <div style="font-size:10px;color:var(--g3);margin-top:2px">Attendance since HAVN</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:start">
+
+          <!-- LEFT: PUSH INCENTIVES -->
+          <div>
+            <div class="push-hero">
+              <div class="ph-title">⚡ Push Incentives & Deals</div>
+              <div class="ph-sub">Push live deals to your own workforce OR to the entire HAVN member network</div>
+
+              <div class="push-tabs">
+                <button class="push-tab on" id="ptab-staff" onclick="pushTab('staff')">Staff deals</button>
+                <button class="push-tab" id="ptab-network" onclick="pushTab('network')">HAVN network</button>
+                <button class="push-tab" id="ptab-both" onclick="pushTab('both')">Staff + Network</button>
+              </div>
+
+              <div class="push-compose">
+                <div class="pc-field">
+                  <div class="pc-label">Venue / offer</div>
+                  <input type="text" id="deal-venue" placeholder="e.g. The Ivy · Friday night menu" value="The Ivy · Friday night menu">
+                </div>
+                <div class="pc-field">
+                  <div class="pc-label">Discount</div>
+                  <div style="display:flex;align-items:center;gap:12px">
+                    <input type="range" min="5" max="50" value="20" id="disc-slider" oninput="updateDeal()" style="flex:1">
+                    <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--amber);min-width:50px" id="disc-val">20%</div>
+                  </div>
+                </div>
+
+                <div class="pc-network-toggle">
+                  <div class="pcnt-info">
+                    <div class="pcnt-title">🏢 Push to your staff (5,918 members)</div>
+                    <div class="pcnt-sub active" id="staff-toggle-sub">✓ Active — staff see this in their HAVN app</div>
+                  </div>
+                  <button class="toggle on" id="toggle-staff" onclick="togglePush('staff',this)"></button>
+                </div>
+
+                <div class="pc-network-toggle">
+                  <div class="pcnt-info">
+                    <div class="pcnt-title">🌐 Push to HAVN public network</div>
+                    <div class="pcnt-sub" id="network-toggle-sub" style="color:var(--g3)">Off — push to all HAVN members in Sydney</div>
+                  </div>
+                  <button class="toggle" id="toggle-network" onclick="togglePush('network',this)"></button>
+                </div>
+
+                <!-- Preview -->
+                <div class="push-preview">
+                  <div class="pp-label">Preview — what members see in their app</div>
+                  <div class="pp-card">
+                    <div class="pp-ico">🍽️</div>
+                    <div class="pp-info">
+                      <div class="pp-store" id="preview-store">The Ivy · Friday night menu</div>
+                      <div class="pp-deal" id="preview-deal">20% off for HAVN members</div>
+                      <div class="pp-sub" id="preview-reach">Reaching 5,918 Merivale staff · Tonight only</div>
+                    </div>
+                    <div class="pp-badge" id="preview-badge">20% OFF</div>
+                  </div>
+                </div>
+
+                <button class="btn-primary" style="width:100%;height:44px;font-size:14px" onclick="pushDeal()">⚡ Push live now</button>
+              </div>
+            </div>
+
+            <!-- Active campaigns -->
+            <div class="card">
+              <div class="card-title">Live campaigns
+                <span class="badge-live"><span class="live-dot"></span>LIVE</span>
+              </div>
+              <div class="campaign-item">
+                <div class="ci-ico" style="background:rgba(229,163,50,.1)">🍽️</div>
+                <div class="ci-info">
+                  <div class="ci-title">Merivale staff discount · 20% off all venues</div>
+                  <div class="ci-sub">Pushed to staff · Ongoing · 1,240 redemptions</div>
+                </div>
+                <div class="ci-progress">
+                  <div class="ci-prog-bar"><div class="ci-prog-fill" style="width:78%;background:var(--amber)"></div></div>
+                  <div class="ci-prog-label">1,240 / 1,590 seen</div>
+                </div>
+              </div>
+              <div class="campaign-item" style="border:none">
+                <div class="ci-ico" style="background:rgba(13,107,94,.1)">🌐</div>
+                <div class="ci-info">
+                  <div class="ci-title">Ivy Saturday night · Network push</div>
+                  <div class="ci-sub">HAVN Sydney network · 18,420 members reached</div>
+                </div>
+                <div class="ci-progress">
+                  <div class="ci-prog-bar"><div class="ci-prog-fill" style="width:45%;background:var(--green)"></div></div>
+                  <div class="ci-prog-label">8,240 / 18,420 seen</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: ACTIVE BENEFITS -->
+          <div class="card">
+            <div class="card-title">Active member benefits</div>
+            <div class="benefit-row">
+              <div class="br-icon" style="background:rgba(229,163,50,.1)">💳</div>
+              <div class="br-info">
+                <div class="br-title">HAVN Visa wallet</div>
+                <div class="br-sub">Tap to pay · Wage advance · Interchange earnings</div>
+              </div>
+              <div class="br-status">
+                <div class="br-stat">5,918</div>
+                <div class="br-stat-label">active</div>
+              </div>
+            </div>
+            <div class="benefit-row">
+              <div class="br-icon" style="background:rgba(29,185,84,.1)">⚡</div>
+              <div class="br-info">
+                <div class="br-title">Wage advance</div>
+                <div class="br-sub">No interest · Payroll-linked · Up to $120</div>
+              </div>
+              <div class="br-status">
+                <div class="br-stat">$186K</div>
+                <div class="br-stat-label">advanced this mo</div>
+              </div>
+            </div>
+            <div class="benefit-row">
+              <div class="br-icon" style="background:rgba(13,107,94,.15)">🏷️</div>
+              <div class="br-info">
+                <div class="br-title">Merchant discount network</div>
+                <div class="br-sub">5% off at 1,200+ partner locations</div>
+              </div>
+              <div class="br-status">
+                <div class="br-stat">$48.20</div>
+                <div class="br-stat-label">avg saved/wk</div>
+              </div>
+            </div>
+            <div class="benefit-row">
+              <div class="br-icon" style="background:rgba(229,163,50,.1)">🍽️</div>
+              <div class="br-info">
+                <div class="br-title">Staff discount · Merivale venues</div>
+                <div class="br-sub">20% off at The Ivy, Establishment, Ivy & Lex</div>
+              </div>
+              <div class="br-status">
+                <div class="br-stat">1,240</div>
+                <div class="br-stat-label">redemptions</div>
+              </div>
+            </div>
+            <div class="benefit-row">
+              <div class="br-icon" style="background:rgba(124,58,237,.12)">📱</div>
+              <div class="br-info">
+                <div class="br-title">Roster + shift management</div>
+                <div class="br-sub">Confirm shifts, check-in, post to marketplace</div>
+              </div>
+              <div class="br-status">
+                <div class="br-stat">6,240</div>
+                <div class="br-stat-label">using daily</div>
+              </div>
+            </div>
+            <div class="benefit-row">
+              <div class="br-icon" style="background:rgba(29,185,84,.1)">💼</div>
+              <div class="br-info">
+                <div class="br-title">Seek job profile (verified)</div>
+                <div class="br-sub">Attendance + performance sent with applications</div>
+              </div>
+              <div class="br-status">
+                <div class="br-stat">342</div>
+                <div class="br-stat-label">profiles active</div>
+              </div>
+            </div>
+            <div class="benefit-row" style="border:none">
+              <div class="br-icon" style="background:rgba(255,255,255,.06)">🤝</div>
+              <div class="br-info">
+                <div class="br-title">Union integration (SDA)</div>
+                <div class="br-sub">Delegate comms, EBA updates, voting notices</div>
+              </div>
+              <div class="br-status">
+                <div class="br-stat">2,840</div>
+                <div class="br-stat-label">union members</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+const screens={dash:'sc-dash',msg:'sc-msg',shifts:'sc-shifts',perf:'sc-perf',benefits:'sc-benefits'};
+function nav(screen,navId){
+  Object.values(screens).forEach(s=>{document.getElementById(s).classList.remove('on')});
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('on'));
+  document.getElementById(screens[screen]).classList.add('on');
+  if(navId) document.getElementById(navId).classList.add('on');
+}
+
+function toast(msg){
+  const t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2800);
+}
+
+// ── DASHBOARD DATA ────────────────────────────────────────────────────────────
+const venues=[
+  {name:'The Ivy',staff:186,cap:200,cov:93,rev:'$842K','status':'on'},
+  {name:'Establishment',staff:124,cap:130,cov:95,rev:'$614K','status':'on'},
+  {name:'Ivy & Lex',staff:88,cap:95,cov:93,rev:'$428K','status':'on'},
+  {name:'Palings',staff:52,cap:60,cov:87,rev:'$218K','status':'alert'},
+  {name:'Charlie Parker\'s',staff:44,cap:48,cov:92,rev:'$186K','status':'on'},
+];
+const vl=document.getElementById('venue-list');
+venues.forEach(v=>{
+  const row=document.createElement('div');
+  row.className='tbl-row';
+  row.style.gridTemplateColumns='2fr 1fr 1fr 1fr 80px';
+  const color=v.cov>=90?'var(--green)':v.cov>=85?'var(--amber)':'var(--red2)';
+  row.innerHTML=`<span style="font-size:13px;font-weight:500;color:var(--white)">${v.name}</span>
+    <span style="font-size:13px;color:var(--g1)">${v.staff}/${v.cap}</span>
+    <span style="font-size:13px;font-weight:600;color:${color}">${v.cov}%</span>
+    <span style="font-size:13px;color:var(--g1)">${v.rev}</span>
+    <span class="tag ${v.status==='on'?'green':'red'}">${v.status==='on'?'✓ Live':'⚠ Cover needed'}</span>`;
+  vl.appendChild(row);
+});
+
+// Attendance bars
+const atts=[88,91,85,93,87,82,95,92,89,94,91,88,96,96];
+const atl=document.getElementById('att-timeline');
+atts.forEach((v,i)=>{
+  const b=document.createElement('div');
+  b.className='att-bar';
+  b.style.height=(v-75)*4+'px';
+  b.style.background=v>=95?'var(--green)':v>=90?'var(--amber)':'var(--red2)';
+  b.title=v+'%';
+  atl.appendChild(b);
+});
+
+// ── AVAILABLE WORKERS ─────────────────────────────────────────────────────────
+const workers=[
+  {name:'Jessica Martinez',role:'Floor staff',att:'96%',rating:'4.8★',avail:'Fri eve'},
+  {name:'Tom Kowalski',role:'Bar staff',att:'91%',rating:'4.6★',avail:'Tonight'},
+  {name:'Sarah Chen',role:'Floor staff',att:'94%',rating:'4.7★',avail:'Fri + Sat'},
+  {name:'Marcus Reid',role:'Floor manager',att:'98%',rating:'4.9★',avail:'Sat only'},
+  {name:'Priya Sharma',role:'Bar staff',att:'89%',rating:'4.4★',avail:'Tonight'},
+  {name:'Luke Davies',role:'Floor staff',att:'92%',rating:'4.5★',avail:'Fri eve'},
+];
+const awl=document.getElementById('avail-workers');
+workers.forEach(w=>{
+  const d=document.createElement('div');
+  d.className='avail-worker';
+  d.innerHTML=`<div class="aw-av" style="background:var(--navy4);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--amber);border-radius:50%">${w.name.split(' ').map(n=>n[0]).join('')}</div>
+    <div class="aw-info">
+      <div class="aw-name">${w.name}</div>
+      <div class="aw-role">${w.role} · Available: ${w.avail}</div>
+      <div class="aw-stats">${w.att} attendance · ${w.rating} rating</div>
+    </div>
+    <button class="btn-sm green" onclick="offerShift('${w.name}')">Offer shift</button>`;
+  awl.appendChild(d);
+});
+
+// ── PERFORMANCE DATA ──────────────────────────────────────────────────────────
+const venues_rev=[{v:'Ivy',r:100},{v:'Est',r:72},{v:'I&L',r:50},{v:'Paling',r:26},{v:'CP',r:22}];
+const rc=document.getElementById('rev-chart');
+const rl=document.getElementById('rev-labels');
+venues_rev.forEach(v=>{
+  const b=document.createElement('div');b.className='cb';
+  if(v.v==='Ivy')b.classList.add('hl');
+  b.style.height=v.r+'%';b.style.flex='1';b.style.borderRadius='3px 3px 0 0';
+  b.style.background=v.v==='Ivy'?'var(--amber)':'rgba(229,163,50,.25)';
+  rc.appendChild(b);
+  const l=document.createElement('div');l.textContent=v.v;
+  l.style.cssText='flex:1;text-align:center;font-size:11px;color:var(--g3)';
+  rl.appendChild(l);
+});
+
+const staff=[
+  {name:'Jessica Martinez',venue:'The Ivy',rev:'$12.4k',rating:'4.8★',att:'96%',vs:'+14%',rank:1},
+  {name:'Tom Kowalski',venue:'Establishment',rev:'$11.8k',rating:'4.7★',att:'94%',vs:'+8%',rank:2},
+  {name:'Sarah Chen',venue:'The Ivy',rev:'$11.2k',rating:'4.9★',att:'98%',vs:'+12%',rank:3},
+  {name:'Marcus Reid',venue:'Ivy & Lex',rev:'$10.8k',rating:'4.6★',att:'92%',vs:'+6%',rank:4},
+  {name:'Priya Sharma',venue:'Establishment',rev:'$10.1k',rating:'4.5★',att:'91%',vs:'+3%',rank:5},
+];
+const st=document.getElementById('staff-table');
+staff.forEach(s=>{
+  const row=document.createElement('div');
+  row.className='perf-row';
+  row.style.gridTemplateColumns='40px 2fr 1fr 1fr 1fr 100px';
+  const rankClass=s.rank===1?'rank-1':s.rank===2?'rank-2':s.rank===3?'rank-3':'';
+  const pct=Math.round((parseInt(s.rev.replace(/\D/g,''))/12400)*100);
+  row.innerHTML=`<div class="rank-badge ${rankClass}">#${s.rank}</div>
+    <div><div class="perf-name">${s.name}</div><div class="perf-venue">${s.venue}</div></div>
+    <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--amber)">${s.rev}</div>
+    <div style="color:var(--white)">${s.rating}</div>
+    <div style="color:var(--green)">${s.att}</div>
+    <div><div class="bar-mini"><div class="bar-mini-fill" style="width:${pct}%"></div></div><div style="font-size:10px;color:var(--green);margin-top:3px">${s.vs}</div></div>`;
+  st.appendChild(row);
+});
+
+// ── BROADCAST ─────────────────────────────────────────────────────────────────
+function chipToggle(btn){btn.classList.toggle('on')}
+function sendBroadcast(){
+  const msg=document.getElementById('msg-body').value.trim();
+  if(!msg){toast('Write a message first');return;}
+  toast('✓ Broadcast sent to 6,240 staff');
+}
+function broadcast(msg){toast(msg)}
+
+// ── SHIFT ACTIONS ─────────────────────────────────────────────────────────────
+function fillShift(desc){toast('✓ Shift posted to marketplace — '+desc)}
+function offerShift(name){toast('✓ Shift offered to '+name+' via HAVN app')}
+
+// ── PUSH INCENTIVES ───────────────────────────────────────────────────────────
+let staffOn=true, networkOn=false;
+
+function pushTab(tab){
+  ['staff','network','both'].forEach(t=>{
+    document.getElementById('ptab-'+t).classList.remove('on');
+  });
+  document.getElementById('ptab-'+tab).classList.add('on');
+
+  if(tab==='staff'){
+    if(!staffOn){togglePush('staff',document.getElementById('toggle-staff'));}
+    if(networkOn){togglePush('network',document.getElementById('toggle-network'));}
+  } else if(tab==='network'){
+    if(staffOn){togglePush('staff',document.getElementById('toggle-staff'));}
+    if(!networkOn){togglePush('network',document.getElementById('toggle-network'));}
+  } else {
+    if(!staffOn){togglePush('staff',document.getElementById('toggle-staff'));}
+    if(!networkOn){togglePush('network',document.getElementById('toggle-network'));}
+  }
+  updatePreview();
+}
+
+function togglePush(type,btn){
+  btn.classList.toggle('on');
+  if(type==='staff'){
+    staffOn=btn.classList.contains('on');
+    document.getElementById('staff-toggle-sub').textContent=staffOn
+      ?'✓ Active — staff see this in their HAVN app'
+      :'Off — staff will not see this deal';
+    document.getElementById('staff-toggle-sub').style.color=staffOn?'var(--green)':'var(--g3)';
+  } else {
+    networkOn=btn.classList.contains('on');
+    document.getElementById('network-toggle-sub').textContent=networkOn
+      ?'✓ Active — pushed to all HAVN members in Sydney (~82,000)'
+      :'Off — push to all HAVN members in Sydney';
+    document.getElementById('network-toggle-sub').style.color=networkOn?'var(--green)':'var(--g3)';
+  }
+  updatePreview();
+}
+
+function updateDeal(){
+  const v=document.getElementById('disc-slider').value;
+  document.getElementById('disc-val').textContent=v+'%';
+  document.getElementById('preview-badge').textContent=v+'% OFF';
+  document.getElementById('preview-deal').textContent=v+'% off for HAVN members';
+  const pct=(v-5)/(50-5);
+  document.getElementById('disc-slider').style.background=`linear-gradient(to right,var(--amber) ${pct*100}%,rgba(255,255,255,.1) ${pct*100}%)`;
+  updatePreview();
+}
+
+function updatePreview(){
+  const venue=document.getElementById('deal-venue').value||'The Ivy';
+  document.getElementById('preview-store').textContent=venue;
+  let reach='';
+  if(staffOn&&networkOn) reach='Reaching 5,918 Merivale staff + 82,000 HAVN Sydney members';
+  else if(staffOn) reach='Reaching 5,918 Merivale staff · Tonight only';
+  else if(networkOn) reach='Reaching 82,000 HAVN members in Sydney';
+  else reach='No audience selected';
+  document.getElementById('preview-reach').textContent=reach;
+  document.getElementById('preview-reach').style.color=
+    (staffOn||networkOn)?'var(--g3)':'var(--red2)';
+}
+
+function pushDeal(){
+  if(!staffOn&&!networkOn){toast('Select an audience first');return;}
+  const disc=document.getElementById('disc-slider').value;
+  const reach=staffOn&&networkOn?'5,918 staff + 82,000 HAVN network'
+    :staffOn?'5,918 Merivale staff':'82,000 HAVN Sydney members';
+  toast(`✓ ${disc}% deal pushed live to ${reach}`);
+}
+
+// Init slider gradient
+updateDeal();
+</script>
+</body>
+</html>
